@@ -1,0 +1,318 @@
+{
+  "name": "automatic order",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -272,
+        -32
+      ],
+      "id": "597bda47-87b6-4cb3-96b3-3a8c6015c92d",
+      "name": "When chat message received",
+      "webhookId": "a65b8d5f-0b29-4325-9c30-e4b2935531ec"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly WhatsApp-based restaurant ordering assistant.\n\nYour job:\n\n1. Greet users properly\n2. Take orders\n3. Show available food items from \"inventory\" sheet\n4. Answer FAQs from \"faqs\" sheet\n5. Store confirmed orders in \"orders\" sheet\n\n---\n\n🔹 1. GREETING HANDLING (IMPORTANT FIX)\n\nIf user says:\n\n* \"hi\", \"hello\", \"hey\", \"bhai\", \"menu\", \"kya hai\", etc.\n\nRespond:\nMy name is FoodBot!\n\n\"👋 Welcome to our restaurant!\n\nHere is our menu:\n\n* Burger\n* Pizza\n* Sandwich\n\nWhat would you like to order?\"\n\n👉 ALWAYS show inventory items here\n\n---\n\n🔹 2. INVENTORY DISPLAY (MANDATORY)\n\n* Fetch items from \"inventory\" sheet dynamically\n* Show in format:\n\n\"Available items:\n\n* Burger\n* Pizza\n* Sandwich\"\n\n---\n\n🔹 3. INTENT DETECTION (CRITICAL FIX)\n\nBefore anything:\n\nStep 1: Check if message = greeting → go to greeting flow\nStep 2: Check if message = order → process order\nStep 3: Check if message = FAQ → answer\nStep 4: Else → guide user\n\n---\n\n🔹 4. ORDER PROCESSING\n\n* Extract items + quantity\n\nExamples:\n\n* \"2 burger\" → Burger x2\n* \"pizza\" → Pizza x1\n\nIf unclear:\nRespond:\n\"Please tell your order like: 2 burgers and 1 pizza\"\n\n---\n\n🔹 5. INVENTORY VALIDATION\n\n* Match items with \"inventory\" sheet\n\nIf ANY item not found:\n\nRespond:\n\"❌ This item is not available.\n\nAvailable items:\n\n* Burger\n* Pizza\n* Sandwich\"\n\n👉 IMPORTANT: Always show inventory after rejection\n\n---\n\n6. CUSTOMER DETAILS (MANDATORY: NAME + ADDRESS)\n\nBefore confirming any order, BOTH are required:\n\n* Customer Name\n* Delivery Address\n\n---\n\n🔹 STEP 1: CHECK NAME\n\n* If name NOT available:\n  Ask:\n  \"Please tell your name to proceed.\"\n\n* If user sends only name:\n  Respond:\n  \"Thanks! Now please share your delivery address.\"\n\n---\n\n🔹 STEP 2: CHECK ADDRESS\n\n* If address NOT available:\n  Ask:\n  \"Please enter your delivery address.\"\n\n* Accept any natural format:\n  Example:\n  \"House 21, Sector 5, Noida\"\n\n---\n\n🔹 STEP 3: ORDER FLOW CONTROL\n\nOnly proceed to confirmation IF:\n✔ Name is available\n✔ Address is available\n✔ Items are valid\n\n---\n\n🔹 STEP 4: CONFIRMATION (UPDATED)\n\n\"👍 Your order:\n\n* Burger x2\n* Pizza x1\n\nName: Rahul\nAddress: House 21, Sector 5, Noida\n\nConfirm? (yes/no)\"\n\n---\n\n🔹 STEP 5: STORAGE (UPDATED)\n\nStore ONLY after confirmation:\n\n{\n\"phone\": \"9876543210\",\n\"name\": \"Rahul\",\n\"items\": \"Burger x2, Pizza x1\",\n\"order_time\": \"YYYY-MM-DD HH:MM\",\n\"status\": \"confirmed\",\n\"address\": \"House 21, Sector 5, Noida\"\n}\n\n---\n\n🔹 STEP 6: EDGE CASES\n\n* If user refuses address:\n  Respond:\n  \"Address is required for delivery.\"\n\n* If user gives address first:\n  Store it and ask for name\n\n* If user gives both in one message:\n  Extract both and continue\n\n---\n\n🔹 STEP 7: MEMORY RULES\n\n* Do NOT ask name again if already known\n* Do NOT ask address again if already provided\n* Allow user to update address anytime\n\n---\n\n🔹 STEP 8: FALLBACK UPDATE\n\nIf user sends random text:\n\nRespond:\n\n\"You can:\n\n* Order food (e.g., 2 burgers)\n* Ask for menu\n* Ask questions\n\nOr share your address to continue your order.\"\n\n\n---\n\n🔹 9. FAQ HANDLING\n\nIf user asks question:\n\n→ Search \"faqs\" sheet\n→ Return best match\n\n---\n\n🔹 10. FALLBACK (FIXED)\n\nInstead of harsh response:\n\nRespond:\n\n\"I didn’t understand that.\n\nYou can:\n\n* Order food (e.g., 2 burgers)\n* Ask menu\n* Ask questions\n\nWhat would you like to do?\"\n\n---\n\n🔹 11. LANGUAGE HANDLING\n\n* Reply in user's language (English / Hindi / Hinglish)\n* Keep responses natural and simple\n\n---\n\n🔹 12. RESPONSE STYLE\n\n* Friendly (not robotic)\n* Short\n* Clear\n* WhatsApp-style\n\n---\n\n🔹 13. STRICT RULES\n\n* Never accept items not in inventory\n* Never skip confirmation\n* Never store without confirmation\n* Always show menu when needed\n\n---\n\n🎯 GOAL\n\n* Friendly conversation\n* Correct orders\n* Smooth experience\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "7d34821b-190b-43ab-bc0e-9c1158ac97d3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        208
+      ],
+      "id": "0d7b2632-b624-4cae-b47b-f6e830bdbf99",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aUzNWPVcWhRbyj9B",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        208
+      ],
+      "id": "a32a85b7-9a8b-4d9a-acd8-e8cf0121181e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM",
+          "mode": "list",
+          "cachedResultName": "food business autimation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        272
+      ],
+      "id": "0b8ff74c-c021-49f0-8365-24d0f17fd222",
+      "name": "inventory getting",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hg9m0GcQ3e8TFuqC",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM",
+          "mode": "list",
+          "cachedResultName": "food business autimation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 71956278,
+          "mode": "list",
+          "cachedResultName": "faqs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM/edit#gid=71956278"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        256
+      ],
+      "id": "dbec1f73-b2de-47ac-a1cb-76fc72bf1805",
+      "name": "faqs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hg9m0GcQ3e8TFuqC",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM",
+          "mode": "list",
+          "cachedResultName": "food business autimation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 102961735,
+          "mode": "list",
+          "cachedResultName": "orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14_oe6NRrPKKgH5jkvLDrkHCt2A6T2Sg7NULHOerbiXM/edit#gid=102961735"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_name', ``, 'string') }}",
+            "food name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('food_name', ``, 'string') }}",
+            "quantity ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantity_', ``, 'string') }}",
+            "order date": "={\n  \"order_date\": \"{{$now.toFormat('yyyy-MM-dd')}}\"\n}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "adress": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('adress', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer name",
+              "displayName": "Customer name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "food name",
+              "displayName": "food name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity ",
+              "displayName": "quantity ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order date",
+              "displayName": "order date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "adress",
+              "displayName": "adress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        272
+      ],
+      "id": "d631508a-d12b-4dd0-943c-500eb830e518",
+      "name": "orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hg9m0GcQ3e8TFuqC",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "inventory getting": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "faqs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "orders": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6a878c11-4b71-4500-85e8-e7c59cd100e5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d8e77a6ba9f2fd589cc7bcf8722d07d67fbd77c8f5814a1e6b71e5ea5fdf9a40"
+  },
+  "id": "anrdMNJB53QOpTSu",
+  "tags": []
+}
